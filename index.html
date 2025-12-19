@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>FPS Mini</title>
+<style>
+  body { margin:0; overflow:hidden; background:#000; }
+  canvas { display:block; }
+  #crosshair {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    margin-top: -10px;
+    pointer-events: none;
+  }
+  #crosshair:before, #crosshair:after {
+    content: '';
+    position: absolute;
+    background: white;
+  }
+  #crosshair:before {
+    left: 9px; top: 0; width: 2px; height: 20px;
+  }
+  #crosshair:after {
+    top: 9px; left: 0; width: 20px; height: 2px;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="crosshair"></div>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let player = { x: 0, y: 0, z: 0 };
+let enemies = [{x:5,y:0,z:5,hp:100}];
+
+addEventListener("resize", ()=>{
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+});
+
+addEventListener("click", ()=>{
+  enemies.forEach(e=>{
+    const d = Math.hypot(e.x-player.x, e.z-player.z);
+    if(d < 8) e.hp = 0;
+  });
+});
+
+function loop(){
+  ctx.fillStyle = "#111";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "red";
+  enemies.forEach(e=>{
+    if(e.hp>0){
+      ctx.beginPath();
+      ctx.arc(canvas.width/2, canvas.height/2, 30, 0, Math.PI*2);
+      ctx.fill();
+    }
+  });
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
